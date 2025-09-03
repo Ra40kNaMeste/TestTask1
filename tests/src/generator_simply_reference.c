@@ -1,0 +1,31 @@
+#include "nwocg_run.h"
+#include <math.h>
+static struct {
+  double setpoint;
+  double feedback;
+  double Add1;
+  double P_gain;
+  double I_gain;
+  double Ts;
+  double Add2;
+  double Add3;
+  double UnitDelay1;
+} nwocg;
+void nwocg_generated_init() { nwocg.UnitDelay1 = 0; }
+void nwocg_generated_step() {
+  nwocg.Add1 = nwocg.setpoint - nwocg.feedback;
+  nwocg.P_gain = nwocg.Add1 * 3;
+  nwocg.I_gain = nwocg.Add1 * 2;
+  nwocg.Ts = nwocg.I_gain * 0.01;
+  nwocg.Add2 = nwocg.Ts + nwocg.UnitDelay1;
+  nwocg.Add3 = nwocg.P_gain + nwocg.Add2;
+  nwocg.UnitDelay1 = nwocg.Add2;
+}
+static const nwocg_ExtPort ext_ports[] = {
+    {"setpoint", &nwocg.setpoint, 1},
+    {"feedback", &nwocg.feedback, 1},
+    {"command", &nwocg.Add3, 0},
+    {0, 0, 0},
+};
+const nwocg_ExtPort *const nwocg_generated_ext_ports = ext_ports;
+const size_t nwocg_generated_ext_ports_size = sizeof(ext_ports);

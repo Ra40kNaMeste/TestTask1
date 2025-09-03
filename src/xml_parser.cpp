@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cstring>
 #include <iostream>
 #include <iterator>
 #include <map>
@@ -50,15 +51,22 @@ System XMLParser::parse(const std::string &xmlContent) {
     tinyxml2::XMLElement *portElement = blockElement->FirstChildElement("Port");
     if (portElement) {
       tinyxml2::XMLElement *portPElement = portElement->FirstChildElement("P");
+      Port port;
+
       while (portPElement) {
         const char *portParamName = portPElement->Attribute("Name");
         const char *portParamValue = portPElement->GetText();
 
         if (portParamName && portParamValue) {
-          block.portParameters[portParamName] = portParamValue;
+          port.Name = portParamName;
+          if (std::strcmp(portParamName, "PortNumber") == 0)
+            port.number = std::stoi(portParamValue);
+          else if (std::strcmp(portParamName, "Name") == 0)
+            port.Name = portParamValue;
         }
         portPElement = portPElement->NextSiblingElement("P");
       }
+      block.portParameters.push_back(port);
     }
 
     system.blocks.push_back(block);

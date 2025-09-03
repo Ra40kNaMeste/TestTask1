@@ -12,6 +12,10 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 add_library(xml_parser
     src/xml_parser.cpp
+    src/node_builder.cpp
+    src/node_builder_context.cpp
+    src/nodes.cpp
+    src/generator.cpp
 )
 find_package(tinyxml2 REQUIRED)
 target_link_libraries(xml_parser PRIVATE tinyxml2)
@@ -58,4 +62,7 @@ if(BUILD_TESTING)
   include(GoogleTest)
   gtest_discover_tests(tests)
 configure_file(tests/src/xml_parser_simply.xml src/xml_parser_simply.xml COPYONLY)
+configure_file(tests/src/generator_simply.xml src/generator_simply.xml COPYONLY)
+configure_file(tests/src/generator_simply_reference.c src/generator_simply_reference.c COPYONLY)
+
 endif()

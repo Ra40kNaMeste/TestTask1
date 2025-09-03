@@ -1,5 +1,9 @@
+#include "generator.h"
+#include <algorithm>
 #include <fstream>
 #include <gtest/gtest.h>
+#include <memory>
+#include <ostream>
 #include <xml_parser.h>
 
 std::string readFile(const std::string &filename) {
@@ -28,12 +32,9 @@ TEST(XmlParserTests, simply_blocks) {
   ASSERT_STREQ(block1.Name.c_str(), "feedback");
   ASSERT_EQ(block1.BlockType, BlockTypes::Inport);
   ASSERT_EQ(block1.SID, 18);
-  ASSERT_EQ(block1.portParameters.size(), 2);
-  ASSERT_NE(block1.portParameters.find("PortNumber"),
-            block1.portParameters.end());
-  ASSERT_EQ(block1.portParameters["PortNumber"], "1");
+  ASSERT_EQ(block1.portParameters.size(), 1);
+  ASSERT_EQ(block1.portParameters[0].number, 1);
   ASSERT_EQ(block1.parameters.size(), 1);
-  ASSERT_NE(block1.parameters.find("Port"), block1.portParameters.end());
   ASSERT_EQ(block1.parameters["Port"], "2");
 }
 TEST(XmlParserTests, simply_lines) {
@@ -51,4 +52,24 @@ TEST(XmlParserTests, simply_lines) {
   ASSERT_EQ(line1.branches.size(), 2);
 
   ASSERT_EQ(line1.branches[0].TargetId, 25);
+}
+
+std::string removeAllWhitespaceAlgorithm(const std::string &input) {
+  std::string result = input;
+  result.erase(std::remove_if(result.begin(), result.end(),
+                              [](unsigned char c) { return std::isspace(c); }),
+               result.end());
+  return result;
+}
+
+TEST(GeeneratorTests, simply) {
+  std::string document = readFile("src/generator_simply.xml");
+  Generator generator;
+  auto stream = std::make_shared<std::ostringstream>();
+  generator.generate(document, stream);
+
+  std::string reference = readFile("src/generator_simply_reference.c");
+
+  ASSERT_STREQ(removeAllWhitespaceAlgorithm(stream->str()).c_str(),
+               removeAllWhitespaceAlgorithm(reference).c_str());
 }
