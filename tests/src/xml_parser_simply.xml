@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<System>
+  <Block BlockType="Inport" Name="feedback" SID="18">
+ <P Name="Position">[-20, 453, 10, 467]</P>
+ <P Name="Port">2</P>
+ <Port>
+ <P Name="PortNumber">1</P>
+ <P Name="Name">feedback</P>
+ </Port>
+ </Block>
+ <Block BlockType="Sum" Name="Add1" SID="17">
+ <P Name="Ports">[2, 1]</P>
+ <P Name="Position">[105, 402, 135, 433]</P>
+ <P Name="IconShape">rectangular</P>
+ <P Name="Inputs">+-</P>
+ </Block>
+   <Line>
+ <P Name="Name">feedback</P>
+ <P Name="Src">18#out:1</P>
+ <P Name="Points">[43, 0; 0, -35]</P>
+ <P Name="Dst">17#in:2</P>
+ </Line>
+ <Line>
+ <P Name="Src">17#out:1</P>
+ <P Name="Points">[51, 0]</P>
+ <Branch>
+ <P Name="Points">[0, 95]</P>
+ <P Name="Dst">25#in:1</P>
+ </Branch>
+ <Branch>
+ <P Name="Dst">19#in:1</P>
+ </Branch>
+ </Line>
+ </System>
