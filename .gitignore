@@ -40,7 +40,6 @@ compile_commands.jsonls
 **/CMakeScripts
 **/compile_commands.json
 
-include/divisible/*
 
 
 ## Local 
@@ -50,11 +49,8 @@ include/divisible/*
 build/*
 */build/*
 
-include/*
-*/include/*
 lib/*
 bin/*
-test/test_runner
 
 ## vscode
 *.idx
