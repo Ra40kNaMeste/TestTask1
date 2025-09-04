@@ -4,36 +4,46 @@ project(XMLParser CXX)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+if(NOT DEFINED BUILD_TESTING)
+    option(BUILD_TESTING "Build the testing tree" ON)
+endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
     add_subdirectory(windows)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     add_subdirectory(linux)
 endif()
-add_library(xml_parser
+add_library(generator
     src/xml_parser.cpp
     src/node_builder.cpp
     src/node_builder_context.cpp
     src/nodes.cpp
     src/generator.cpp
 )
+include(FetchContent)
+
+FetchContent_Declare(
+  tinyxml2
+  GIT_REPOSITORY https://github.com/leethomason/tinyxml2.git
+  GIT_TAG        11.0.0 
+)
+
+# Загружаем и делаем доступным
+FetchContent_MakeAvailable(tinyxml2)
 find_package(tinyxml2 REQUIRED)
-target_link_libraries(xml_parser PRIVATE tinyxml2)
+target_link_libraries(generator PRIVATE tinyxml2)
 
 
 
-target_include_directories(xml_parser
+target_include_directories(generator
   PUBLIC
         include
 )
-target_include_directories(xml_parser PRIVATE
+target_include_directories(generator PRIVATE
   tinyxml2
 )
 
 
-if(NOT DEFINED BUILD_TESTING)
-    option(BUILD_TESTING "Build the testing tree" ON)
-endif()
 if(BUILD_TESTING)
  include(FetchContent)
   FetchContent_Declare(
@@ -56,7 +66,7 @@ if(BUILD_TESTING)
     tests
     GTest::gtest_main
     GTest::gmock
-    xml_parser
+    generator
   )
 
   include(GoogleTest)

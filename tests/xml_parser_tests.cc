@@ -63,13 +63,15 @@ std::string removeAllWhitespaceAlgorithm(const std::string &input) {
 }
 
 TEST(GeeneratorTests, simply) {
+  // Считываем xml-документ
   std::string document = readFile("src/generator_simply.xml");
   Generator generator;
   auto stream = std::make_shared<std::ostringstream>();
+  // Генерируем код
   generator.generate(document, stream);
 
   std::string reference = readFile("src/generator_simply_reference.c");
-
+  // Проверяем его на соответсвие референсу
   ASSERT_STREQ(removeAllWhitespaceAlgorithm(stream->str()).c_str(),
                removeAllWhitespaceAlgorithm(reference).c_str());
 }
